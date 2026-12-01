@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Admin dashboard | Foodapp{% endblock %}
+
+{% block content %}
+<header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-primary fw-semibold small mb-1">Operations</p>
+        <h1 class="display-6 fw-bold mb-0">Admin dashboard</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'restaurants:manage_restaurants' %}">Restaurants</a>
+        <a class="btn btn-outline-primary" href="{% url 'restaurants:manage_menu_items' %}">Menu items</a>
+        <a class="btn btn-outline-secondary" href="{% url 'admin:index' %}">Django admin</a>
+    </div>
+</header>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <section class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="small text-body-secondary mb-1">Incoming orders</p>
+                <p class="display-6 fw-bold mb-0">{{ incoming_order_count }}</p>
+                <p class="small text-body-secondary mb-0">Awaiting fulfilment</p>
+            </div>
+        </section>
+    </div>
+    <div class="col-12 col-md-4">
+        <section class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="small text-body-secondary mb-1">Today's revenue</p>
+                <p class="display-6 fw-bold mb-0">₹{{ today_revenue|floatformat:2 }}</p>
+                <p class="small text-body-secondary mb-0">{{ today_order_count }} paid order{{ today_order_count|pluralize }} on {{ dashboard_date|date:"M j" }}</p>
+            </div>
+        </section>
+    </div>
+    <div class="col-12 col-md-4">
+        <section class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="small text-body-secondary mb-1">Top menu items</p>
+                <p class="display-6 fw-bold mb-0">{{ top_selling_items|length }}</p>
+                <p class="small text-body-secondary mb-0">Ranked by units sold</p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <section class="card border-0 shadow-sm h-100">
+            <div class="card-body p-0">
+                <div class="p-4 border-bottom">
+                    <h2 class="h5 mb-0">Incoming orders</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+                        <tbody>
+                            {% for order in incoming_orders %}
+                                <tr>
+                                    <td><a href="{% url 'orders:tracking' order.pk %}">#{{ order.pk }}</a><br><span class="small text-body-secondary">{{ order.created_at|date:"M j, g:i a" }}</span></td>
+                                    <td>{{ order.user.username }}<br><span class="small text-body-secondary">{{ order.restaurant.name }}</span></td>
+                                    <td>
+                                        {% for item in order.items.all %}
+                                            <span class="d-block small">{{ item.quantity }} × {{ item.item_name }}</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td class="text-nowrap">₹{{ order.total }}</td>
+                                    <td><span class="badge text-bg-primary">{{ order.get_status_display }}</span></td>
+                                    <td>
+                                        {% if order.available_status_transitions %}
+                                            <form method="post" action="{% url 'dashboard:update_status' order.pk %}" class="d-flex gap-2">
+                                                {% csrf_token %}
+                                                <label class="visually-hidden" for="status-{{ order.pk }}">Next order status</label>
+                                                <select class="form-select form-select-sm" id="status-{{ order.pk }}" name="status" required>
+                                                    {% for value, label in order.available_status_transitions %}
+                                                        <option value="{{ value }}">{{ label }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                                            </form>
+                                        {% else %}
+                                            <span class="text-body-secondary small">No further actions</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr><td class="text-center text-body-secondary py-5" colspan="6">There are no orders awaiting fulfilment.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if incoming_order_count > 50 %}
+                    <p class="small text-body-secondary p-3 mb-0">Showing the 50 most recent active orders.</p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <section class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Top-selling items</h2>
+                {% if top_selling_items %}
+                    <ol class="list-group list-group-numbered list-group-flush">
+                        {% for item in top_selling_items %}
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-3">
+                                <div class="me-auto">
+                                    <div class="fw-semibold">{{ item.item_name }}</div>
+                                    <div class="small text-body-secondary">{{ item.units_sold }} sold</div>
+                                </div>
+                                <span class="small text-nowrap">₹{{ item.revenue|floatformat:2 }}</span>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="text-body-secondary mb-0">Sales will appear when orders are placed.</p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | Foodapp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <p class="text-uppercase text-primary fw-semibold small mb-1">Secure checkout</p>
+                <h1 class="h2 mb-4">Delivery details</h1>
+                <div class="alert alert-info">
+                    Your order is from <strong>{{ cart.lines.0.menu_item.restaurant.name }}</strong>.
+                    Payment will be processed in Razorpay test mode.
+                </div>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="mb-4">
+                        <label class="form-label" for="{{ form.delivery_address.id_for_label }}">Delivery address</label>
+                        {{ form.delivery_address }}
+                        {% for error in form.delivery_address.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="bg-light rounded-3 p-3 mb-4">
+                        <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span>₹{{ cart.subtotal }}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span>Delivery</span><span>₹{{ cart.delivery_fee }}</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span>Tax</span><span>₹{{ cart.tax }}</span></div>
+                        <hr>
+                        <div class="d-flex justify-content-between fw-bold"><span>Total</span><span>₹{{ cart.total }}</span></div>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100" type="submit">Continue to payment</button>
+                    <a class="btn btn-link w-100 mt-2" href="{% url 'cart:detail' %}">Back to cart</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

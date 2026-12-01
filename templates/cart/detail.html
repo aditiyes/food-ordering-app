@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Your cart | Foodapp{% endblock %}
+
+{% block content %}
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Almost there</p>
+    <h1 class="display-6 fw-bold">Your cart</h1>
+</header>
+
+{% if cart.lines %}
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <ul class="list-group list-group-flush">
+                    {% for line in cart.lines %}
+                        <li class="list-group-item p-4">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <div>
+                                    <h2 class="h6 mb-1">{{ line.menu_item.name }}</h2>
+                                    <p class="small text-body-secondary mb-0">{{ line.menu_item.restaurant.name }} &middot; ₹{{ line.menu_item.price }} each</p>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <form method="post" action="{% url 'cart:update' line.menu_item.pk %}" class="d-flex gap-2">
+                                        {% csrf_token %}
+                                        <label class="visually-hidden" for="quantity-{{ line.menu_item.pk }}">Quantity</label>
+                                        <input id="quantity-{{ line.menu_item.pk }}" class="form-control form-control-sm" style="width: 5rem" type="number" name="quantity" min="1" max="99" value="{{ line.quantity }}">
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+                                    </form>
+                                    <strong class="text-nowrap">₹{{ line.line_total }}</strong>
+                                    <form method="post" action="{% url 'cart:remove' line.menu_item.pk %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove {{ line.menu_item.name }}">Remove</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <form method="post" action="{% url 'cart:clear' %}" class="mt-3 text-end">
+                {% csrf_token %}
+                <button class="btn btn-link text-danger" type="submit">Clear cart</button>
+            </form>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-4">Order summary</h2>
+                    <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span>₹{{ cart.subtotal }}</span></div>
+                    <div class="d-flex justify-content-between mb-2"><span>Delivery</span><span>₹{{ cart.delivery_fee }}</span></div>
+                    <div class="d-flex justify-content-between mb-3"><span>Tax (5%)</span><span>₹{{ cart.tax }}</span></div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5 mb-3"><span>Total</span><span>₹{{ cart.total }}</span></div>
+                    {% if user.is_authenticated %}
+                        <a class="btn btn-primary w-100" href="{% url 'orders:checkout' %}">Continue to checkout</a>
+                    {% else %}
+                        <a class="btn btn-primary w-100" href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}">Log in to check out</a>
+                    {% endif %}
+                    <a class="btn btn-outline-secondary w-100 mt-2" href="{% url 'restaurants:list' %}">Continue browsing</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="text-center bg-white rounded-3 shadow-sm p-5">
+        <h2 class="h4">Your cart is empty</h2>
+        <p class="text-body-secondary">Browse the menu and add something tasty.</p>
+        <a class="btn btn-primary" href="{% url 'restaurants:list' %}">Explore restaurants</a>
+    </div>
+{% endif %}
+{% endblock %}

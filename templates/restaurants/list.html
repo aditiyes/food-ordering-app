@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Restaurants | Foodapp{% endblock %}
+
+{% block content %}
+<header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold small mb-1">Good food, nearby</p>
+    <h1 class="display-6 fw-bold">Find your next favorite</h1>
+    <p class="text-body-secondary">Browse restaurants and discover something delicious.</p>
+</header>
+
+<form method="get" class="card card-body border-0 shadow-sm mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-5">
+            <label class="form-label" for="search">Search</label>
+            <input id="search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Restaurant or dish">
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="category">Category</label>
+            <select id="category" class="form-select" name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-2">
+            <label class="form-label" for="food-type">Food type</label>
+            <select id="food-type" class="form-select" name="food_type">
+                <option value="">All</option>
+                <option value="veg" {% if food_type == "veg" %}selected{% endif %}>Vegetarian</option>
+                <option value="non_veg" {% if food_type == "non_veg" %}selected{% endif %}>Non-vegetarian</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-2 d-grid">
+            <button class="btn btn-primary" type="submit">Find food</button>
+        </div>
+    </div>
+</form>
+
+{% if restaurants %}
+    <div class="row g-4">
+        {% for restaurant in restaurants %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="card h-100 border-0 shadow-sm">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between gap-3">
+                            <h2 class="h5 fw-bold">{{ restaurant.name }}</h2>
+                            <span class="badge text-bg-light align-self-start">{{ restaurant.available_item_count }} items</span>
+                        </div>
+                        <p class="text-body-secondary flex-grow-1">{{ restaurant.description|default:"A local favorite. Explore the menu and find something you love."|truncatewords:24 }}</p>
+                        <p class="small text-body-secondary mb-3">{{ restaurant.address|truncatewords:12 }}</p>
+                        <a class="btn btn-outline-primary" href="{% url 'restaurants:detail' restaurant.slug %}">View menu</a>
+                    </div>
+                </article>
+            </div>
+        {% endfor %}
+    </div>
+    {% if is_paginated %}
+        <nav class="mt-4" aria-label="Restaurant pages">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">Previous</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="text-center bg-white rounded-3 shadow-sm p-5">
+        <h2 class="h4">No restaurants found</h2>
+        <p class="text-body-secondary mb-0">Try a different search or clear your filters.</p>
+    </div>
+{% endif %}
+{% endblock %}

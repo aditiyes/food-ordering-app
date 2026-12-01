@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.pk }} | Foodapp{% endblock %}
+
+{% block content %}
+<a class="text-decoration-none" href="{% url 'orders:history' %}">&larr; Order history</a>
+<div class="row g-4 mt-1">
+    <div class="col-12 col-lg-7">
+        <section class="card border-0 shadow-sm" id="tracking-panel" data-status-url="{% url 'orders:status' order.pk %}">
+            <div class="card-body p-4 p-md-5">
+                <p class="text-uppercase text-primary fw-semibold small mb-1">Order #{{ order.pk }}</p>
+                <h1 class="h3 mb-2">{{ order.restaurant.name }}</h1>
+                <p class="text-body-secondary">Placed {{ order.created_at|date:"M j, Y, g:i a" }}</p>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="text-body-secondary">Status</span>
+                    <span class="badge text-bg-primary" id="order-status">{{ order.get_status_display }}</span>
+                </div>
+                <p class="small text-body-secondary" id="status-updated">Last updated {{ updated_at_local|date:"M j, Y, g:i a" }}</p>
+                <p class="text-danger" id="status-error" role="status" hidden></p>
+                    <div class="alert mt-3" id="order-status-message" hidden></div>
+
+                {% if order.status == "PENDING" %}
+                    <div class="alert alert-warning">Payment is still pending. Complete payment to place this order.</div>
+                    <a class="btn btn-primary" href="{% url 'orders:payment' order.pk %}">Continue to payment</a>
+                {% elif order.status == "PAYMENT_FAILED" %}
+                    <div class="alert alert-danger">Payment could not be verified. Your cart was kept so you can try again.</div>
+                    <a class="btn btn-outline-primary" href="{% url 'cart:detail' %}">Review your cart</a>
+                {% elif order.status == "CANCELLED" %}
+                    <div class="alert alert-secondary">This order has been cancelled.</div>
+                {% else %}
+                    <ol class="tracking-steps list-unstyled mt-4 mb-0" id="tracking-steps">
+                        {% for step in tracking_steps %}
+                            <li class="tracking-step {% if step.complete %}complete{% endif %} {% if step.current %}current{% endif %}" data-step-status="{{ step.status }}">
+                                <span class="tracking-marker" aria-hidden="true"></span>
+                                <span>{{ step.label }}</span>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+                <div class="mt-4">
+                    <h2 class="h6">Delivery address</h2>
+                    <p class="text-body-secondary mb-0">{{ order.delivery_address|linebreaksbr }}</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <section class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Order summary</h2>
+                {% for item in order.items.all %}
+                    <div class="d-flex justify-content-between gap-3 mb-2">
+                        <span>{{ item.quantity }} × {{ item.item_name }}</span>
+                        <span class="text-nowrap">₹{{ item.line_total }}</span>
+                    </div>
+                {% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span>₹{{ order.subtotal }}</span></div>
+                <div class="d-flex justify-content-between mb-2"><span>Delivery</span><span>₹{{ order.delivery_fee }}</span></div>
+                <div class="d-flex justify-content-between mb-2"><span>Tax</span><span>₹{{ order.tax }}</span></div>
+                <div class="d-flex justify-content-between fw-bold mt-3"><span>Total</span><span>₹{{ order.total }}</span></div>
+            </div>
+        </section>
+    </div>
+</div>
+<style>
+    .tracking-steps { border-left: 2px solid #dee2e6; margin-left: .55rem; padding-left: 1.5rem; }
+    .tracking-step { color: #6c757d; min-height: 3rem; position: relative; }
+    .tracking-step.complete { color: #198754; }
+    .tracking-step.current { color: #0d6efd; font-weight: 700; }
+    .tracking-marker { background: #dee2e6; border: 2px solid #fff; border-radius: 50%; height: 1rem; left: -2.05rem; position: absolute; top: .1rem; width: 1rem; }
+    .tracking-step.complete .tracking-marker { background: #198754; }
+    .tracking-step.current .tracking-marker { background: #0d6efd; box-shadow: 0 0 0 3px #cfe2ff; }
+</style>
+{% if order.status != "PENDING" and order.status != "PAYMENT_FAILED" and order.status != "CANCELLED" and order.status != "DELIVERED" %}
+    <script>
+        const trackingPanel = document.getElementById("tracking-panel");
+        const statusText = document.getElementById("order-status");
+        const updatedText = document.getElementById("status-updated");
+        const statusError = document.getElementById("status-error");
+        const statusMessage = document.getElementById("order-status-message");
+        const trackingSteps = document.getElementById("tracking-steps");
+        const refreshOrderStatus = async function () {
+            try {
+                const response = await fetch(trackingPanel.dataset.statusUrl, {
+                    headers: {"Accept": "application/json"}
+                });
+                if (!response.ok) {
+                    throw new Error(`Status request failed: ${response.status}`);
+                }
+                const data = await response.json();
+                statusText.textContent = data.status_display;
+                updatedText.textContent = `Last updated ${new Date(data.updated_at).toLocaleString()}`;
+                statusError.hidden = true;
+                statusMessage.hidden = true;
+                data.tracking_steps.forEach(function (step) {
+                    const element = trackingSteps.querySelector(`[data-step-status="${step.status}"]`);
+                    element.classList.toggle("complete", step.complete);
+                    element.classList.toggle("current", step.current);
+                });
+                if (data.status === "DELIVERED" || data.status === "CANCELLED") {
+                    statusMessage.className = data.status === "DELIVERED"
+                        ? "alert alert-success mt-3"
+                        : "alert alert-secondary mt-3";
+                    statusMessage.textContent = data.status === "DELIVERED"
+                        ? "Your order has been delivered."
+                        : "This order has been cancelled.";
+                    statusMessage.hidden = false;
+                    window.clearInterval(statusTimer);
+                }
+            } catch (error) {
+                console.error("Could not refresh order status.", error);
+                statusError.textContent = "Live updates are temporarily unavailable. Refresh the page to try again.";
+                statusError.hidden = false;
+            }
+        };
+        refreshOrderStatus();
+        const statusTimer = window.setInterval(refreshOrderStatus, 10000);
+    </script>
+{% endif %}
+{% endblock %}
