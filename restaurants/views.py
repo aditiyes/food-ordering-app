@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.db.models.deletion import ProtectedError
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
@@ -27,6 +27,7 @@ class RestaurantListView(ListView):
     def get_queryset(self):
         queryset = Restaurant.objects.filter(is_active=True)
         search_query = self.request.GET.get("q", "").strip()
+        cuisine = self.request.GET.get("cuisine", "").strip()
         category = self.request.GET.get("category", "").strip()
         food_type = self.request.GET.get("food_type", "").strip()
         matching_items = MenuItem.objects.filter(is_available=True)
@@ -51,6 +52,8 @@ class RestaurantListView(ListView):
             queryset = queryset.filter(
                 pk__in=matching_items.values("restaurant_id")
             )
+        if cuisine:
+            queryset = queryset.filter(cuisine__iexact=cuisine)
 
         return (
             queryset.annotate(
@@ -60,6 +63,13 @@ class RestaurantListView(ListView):
                     distinct=True,
                 )
             )
+            .prefetch_related(
+                Prefetch(
+                    "menu_items",
+                    queryset=matching_items.order_by("name"),
+                    to_attr="filtered_menu_items",
+                )
+            )
             .distinct()
             .order_by("name")
         )
@@ -67,8 +77,16 @@ class RestaurantListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["search_query"] = self.request.GET.get("q", "").strip()
+        context["selected_cuisine"] = self.request.GET.get("cuisine", "").strip()
         context["selected_category"] = self.request.GET.get("category", "").strip()
         context["food_type"] = self.request.GET.get("food_type", "").strip()
+        context["cuisines"] = (
+            Restaurant.objects.filter(is_active=True)
+            .exclude(cuisine="")
+            .values_list("cuisine", flat=True)
+            .distinct()
+            .order_by("cuisine")
+        )
         context["categories"] = (
             MenuItem.objects.filter(is_available=True)
             .exclude(category="")
@@ -91,6 +109,7 @@ class RestaurantDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         menu_items = self.object.menu_items.filter(is_available=True)
         search_query = self.request.GET.get("q", "").strip()
+        cuisine = self.request.GET.get("cuisine", "").strip()
         category = self.request.GET.get("category", "").strip()
         food_type = self.request.GET.get("food_type", "").strip()
 
@@ -106,6 +125,7 @@ class RestaurantDetailView(DetailView):
 
         context["menu_items"] = menu_items.order_by("category", "name")
         context["search_query"] = search_query
+        context["selected_cuisine"] = cuisine
         context["selected_category"] = category
         context["food_type"] = food_type
         context["categories"] = (

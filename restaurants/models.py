@@ -4,8 +4,21 @@ from django.db import models
 class Restaurant(models.Model):
     name = models.CharField(max_length=150)
     slug = models.SlugField(max_length=170, unique=True)
+    cuisine = models.CharField(max_length=80, blank=True, db_index=True)
     description = models.TextField(blank=True)
     address = models.TextField()
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+    )
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+    )
     phone = models.CharField(max_length=30, blank=True)
     email = models.EmailField(blank=True)
     opening_hours = models.CharField(max_length=150, blank=True)

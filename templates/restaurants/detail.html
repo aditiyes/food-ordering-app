@@ -4,17 +4,18 @@
 
 {% block content %}
 <a class="text-decoration-none" href="{% url 'restaurants:list' %}">&larr; All restaurants</a>
-<header class="mt-3 mb-4">
+<header class="restaurant-detail-hero mt-3 mb-4">
+    {% if restaurant.cuisine %}<p class="eyebrow mb-2">{{ restaurant.cuisine|upper }}</p>{% endif %}
     <h1 class="display-6 fw-bold">{{ restaurant.name }}</h1>
     <p class="text-body-secondary mb-1">{{ restaurant.description }}</p>
     <p class="small text-body-secondary mb-0">{{ restaurant.address }}{% if restaurant.opening_hours %} &middot; {{ restaurant.opening_hours }}{% endif %}</p>
 </header>
 
-<form method="get" class="card card-body border-0 shadow-sm mb-4">
+<form method="get" class="catalog-tools card card-body border-0 mb-4">
     <div class="row g-3 align-items-end">
-        <div class="col-12 col-md-5">
+        <div class="col-12 col-md-4">
             <label class="form-label" for="search">Search menu</label>
-            <input id="search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Dish name">
+            <input id="search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Try a dish name">
         </div>
         <div class="col-12 col-md-3">
             <label class="form-label" for="category">Category</label>
@@ -25,7 +26,7 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-12 col-md-2">
+        <div class="col-12 col-md-3">
             <label class="form-label" for="food-type">Food type</label>
             <select id="food-type" class="form-select" name="food_type">
                 <option value="">All</option>
@@ -34,7 +35,7 @@
             </select>
         </div>
         <div class="col-12 col-md-2 d-grid">
-            <button class="btn btn-primary" type="submit">Filter menu</button>
+            <button class="btn btn-brand" type="submit">Filter menu</button>
         </div>
     </div>
 </form>
@@ -43,22 +44,23 @@
     <div class="row g-3">
         {% for item in menu_items %}
             <div class="col-12 col-md-6">
-                <article class="card h-100 border-0 shadow-sm">
+                <article class="dish-tile h-100">
                     <div class="card-body d-flex justify-content-between gap-3">
                         <div>
-                            <span class="badge {% if item.is_vegetarian %}text-bg-success{% else %}text-bg-danger{% endif %} mb-2">
-                                {% if item.is_vegetarian %}Vegetarian{% else %}Non-vegetarian{% endif %}
+                            <span class="food-label {% if item.is_vegetarian %}veg-label{% else %}nonveg-label{% endif %} mb-2">
+                                <span class="food-dot {% if item.is_vegetarian %}veg-dot{% else %}nonveg-dot{% endif %}"></span>
+                                {% if item.is_vegetarian %}VEG{% else %}NON-VEG{% endif %}
                             </span>
                             <h2 class="h5 mb-1">{{ item.name }}</h2>
                             {% if item.category %}<p class="small text-primary mb-2">{{ item.category }}</p>{% endif %}
                             <p class="text-body-secondary small mb-0">{{ item.description }}</p>
                         </div>
                         <div class="text-end">
-                            <strong class="text-nowrap d-block mb-3">₹{{ item.price }}</strong>
+                            <strong class="dish-price text-nowrap d-block mb-3">₹{{ item.price }}</strong>
                             <form method="post" action="{% url 'cart:add' item.pk %}">
                                 {% csrf_token %}
                                 <input type="hidden" name="quantity" value="1">
-                                <button class="btn btn-sm btn-primary text-nowrap" type="submit">Add to cart</button>
+                                <button class="btn btn-sm btn-brand text-nowrap" type="submit">Add to cart</button>
                             </form>
                         </div>
                     </div>

@@ -5,9 +5,9 @@ from .models import MenuItem, Restaurant
 
 @admin.register(Restaurant)
 class RestaurantAdmin(admin.ModelAdmin):
-    list_display = ("name", "email", "phone", "is_active", "created_at")
-    list_filter = ("is_active",)
-    search_fields = ("name", "address", "email")
+    list_display = ("name", "cuisine", "address", "is_active", "created_at")
+    list_filter = ("cuisine", "is_active")
+    search_fields = ("name", "cuisine", "address")
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("created_at", "updated_at")
 

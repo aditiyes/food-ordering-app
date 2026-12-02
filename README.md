@@ -1,6 +1,6 @@
 # Foodapp
 
-A server-rendered food-ordering application built with Django 5, Django templates, and Bootstrap 5. The app includes customer accounts, restaurant/menu management, a session cart, Razorpay test-mode checkout, order tracking, and an admin operations dashboard.
+A server-rendered food-ordering application built with Django 5, Django templates, and Bootstrap 5. The app includes a Pune starter catalog with cuisine, dish-category, vegetarian/non-vegetarian, and restaurant/dish search filters; optional browser-only nearby sorting; customer accounts; restaurant/menu management; a session cart; Razorpay test-mode checkout; order tracking; and an admin operations dashboard.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 
 Set `SECRET_KEY` in `.env` to the generated value. For development, keep `DEBUG=True`. SQLite is used when `DATABASE_URL` is empty.
 
-Apply migrations, add sample restaurants, create an admin user, and start the development server:
+Apply migrations, add nine sample restaurants and 45 sample dishes, create an admin user, and start the development server:
 
 ```powershell
 python manage.py migrate
@@ -102,6 +102,7 @@ Payment and signature tests mock the Razorpay client, so the test suite does not
 - `foodapp/` owns Django settings, root URL configuration, and friendly error handlers.
 - `accounts/` defines the `AbstractUser` role model, validated forms, login/profile views, and the reusable admin-role decorator.
 - `restaurants/` contains restaurants, menu items, public catalog filters, admin-role CRUD pages, Django admin registrations, and the `seed_food_data` command.
+- Restaurant cards show menu highlights and cuisine. The nearby control requests browser location only after the visitor taps it; coordinates stay client-side and are not submitted to the app.
 - `cart/` stores only menu-item IDs and quantities in the session. Prices are read from the database, and a cart is limited to one restaurant.
 - `orders/` owns order models and service functions. Checkout locks and re-reads available menu items, computes totals from current database prices, stores item-price snapshots, and creates the Razorpay order within a database transaction.
 - `payments/` verifies Razorpay signatures on the server. A successful verification marks the order `PLACED` and clears the cart; an invalid signature marks it `PAYMENT_FAILED`.
@@ -122,7 +123,7 @@ The repository includes a Render Blueprint in `render.yaml`, plus `build.sh` and
 
 The Blueprint uses Render's free plans for a no-cost demo; free service/database availability, sleep behavior, and persistence limits are governed by Render's current plan. Choose an appropriate persistent database plan before storing production customer/order data. Uploaded menu images currently use local media storage, which may be ephemeral on hosted instances; use persistent object storage for production uploads.
 
-`build.sh` installs dependencies, collects static files for WhiteNoise, and applies migrations. `start.sh` runs Gunicorn. Render provides the external hostname; Django adds it to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` automatically.
+`build.sh` installs dependencies, collects static files for WhiteNoise, applies migrations, and adds the sample catalog only when the database has no restaurants. `start.sh` runs Gunicorn. Render provides the external hostname; Django adds it to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` automatically.
 
 ## Notes
 

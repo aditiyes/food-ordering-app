@@ -1,0 +1,535 @@
+:root {
+    --ink: #24292c;
+    --muted: #737d7e;
+    --canvas: #f7f8f4;
+    --brand: #ed6b3b;
+    --brand-dark: #d95629;
+    --line: #e8ebe5;
+    --green: #317b58;
+}
+
+body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.app-navbar {
+    background: #232b2b;
+    box-shadow: 0 4px 20px rgb(25 34 31 / 12%);
+}
+
+.app-navbar .navbar-brand {
+    letter-spacing: -.04em;
+}
+
+.brand-mark {
+    display: inline-grid;
+    width: 1.65rem;
+    height: 1.65rem;
+    margin-right: .25rem;
+    place-items: center;
+    border-radius: .55rem;
+    background: var(--brand);
+    color: white;
+    font-size: 1.1rem;
+    font-style: italic;
+}
+
+.cart-count {
+    display: inline-grid;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    margin-left: .15rem;
+    padding: 0 .25rem;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 16%);
+    font-size: .75rem;
+}
+
+.btn-brand {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: white;
+    font-weight: 650;
+}
+
+.btn-brand:hover,
+.btn-brand:focus-visible {
+    border-color: var(--brand-dark);
+    background: var(--brand-dark);
+    color: white;
+}
+
+.app-main {
+    min-height: calc(100vh - 146px);
+}
+
+.catalog-hero {
+    position: relative;
+    display: flex;
+    min-height: 295px;
+    overflow: hidden;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(2rem, 6vw, 4.5rem);
+    border-radius: 1.4rem;
+    background:
+        radial-gradient(ellipse at 68% 18%, rgb(253 191 119 / 22%), transparent 32%),
+        linear-gradient(118deg, #263c36 0%, #294b41 52%, #37614d 100%);
+    color: white;
+}
+
+.catalog-hero-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 55%;
+}
+
+.eyebrow {
+    color: var(--brand);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+}
+
+.catalog-hero .eyebrow {
+    color: #ffc49b;
+}
+
+.catalog-hero h1 {
+    margin-bottom: .85rem;
+    font-size: clamp(2rem, 5vw, 3.55rem);
+    font-weight: 780;
+    letter-spacing: -.055em;
+    line-height: 1.04;
+}
+
+.hero-description {
+    max-width: 480px;
+    color: rgb(255 255 255 / 78%);
+    font-size: 1.02rem;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.location-button {
+    border: 0;
+    border-radius: .8rem;
+    color: #25352e;
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.location-button:hover {
+    background: #fff3e9;
+    color: #25352e;
+}
+
+.location-status {
+    max-width: 490px;
+    color: rgb(255 255 255 / 68%);
+    font-size: .78rem;
+}
+
+.hero-art {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    width: min(36%, 380px);
+    place-items: center;
+}
+
+.hero-orbit {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 50%;
+}
+
+.hero-orbit-two {
+    width: 215px;
+    height: 215px;
+    border-color: rgb(255 255 255 / 12%);
+}
+
+.hero-food {
+    display: grid;
+    width: 142px;
+    height: 142px;
+    place-items: center;
+    border: 8px solid rgb(255 255 255 / 18%);
+    border-radius: 50%;
+    background: #f3d9b7;
+    box-shadow: 0 20px 50px rgb(14 26 21 / 24%);
+    font-size: 5.5rem;
+    transform: rotate(-8deg);
+}
+
+.hero-float {
+    position: absolute;
+    display: grid;
+    width: 54px;
+    height: 54px;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 91%);
+    box-shadow: 0 10px 24px rgb(14 26 21 / 16%);
+    font-size: 1.75rem;
+}
+
+.hero-float-one {
+    top: 23%;
+    right: 24%;
+    transform: rotate(9deg);
+}
+
+.hero-float-two {
+    right: 12%;
+    bottom: 23%;
+    transform: rotate(-9deg);
+}
+
+.hero-float-three {
+    bottom: 18%;
+    left: 18%;
+    transform: rotate(8deg);
+}
+
+.catalog-tools {
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 8px 26px rgb(34 46 39 / 6%);
+}
+
+.catalog-tools .form-label {
+    color: #525d58;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.catalog-tools .form-control,
+.catalog-tools .form-select {
+    min-height: 46px;
+    border-color: var(--line);
+    border-radius: .7rem;
+    background-color: #fcfdfb;
+}
+
+.catalog-tools .form-control:focus,
+.catalog-tools .form-select:focus {
+    border-color: #e9a384;
+    box-shadow: 0 0 0 .2rem rgb(237 107 59 / 12%);
+}
+
+.search-control {
+    position: relative;
+}
+
+.search-control > span {
+    position: absolute;
+    top: .27rem;
+    left: .85rem;
+    z-index: 1;
+    color: #87918c;
+    font-size: 1.45rem;
+    line-height: 1.5;
+}
+
+.search-control .form-control {
+    padding-left: 2.45rem;
+}
+
+.results-count {
+    color: var(--muted);
+    font-size: .86rem;
+}
+
+.restaurant-tile {
+    overflow: hidden;
+    border: 1px solid rgb(35 48 41 / 5%);
+    border-radius: 1rem;
+    background: white;
+    box-shadow: 0 8px 26px rgb(34 46 39 / 5%);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.restaurant-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 38px rgb(34 46 39 / 11%);
+}
+
+.restaurant-cover {
+    position: relative;
+    display: flex;
+    min-height: 174px;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 20% 20%, rgb(255 255 255 / 64%) 0 4%, transparent 4.5%),
+        radial-gradient(circle at 72% 25%, rgb(255 255 255 / 46%) 0 3%, transparent 3.5%),
+        linear-gradient(130deg, #f8d8ae, #f0a773);
+}
+
+.restaurant-card:nth-child(3n + 2) .restaurant-cover {
+    background:
+        radial-gradient(circle at 20% 20%, rgb(255 255 255 / 60%) 0 4%, transparent 4.5%),
+        linear-gradient(130deg, #d6e5c4, #a9c49b);
+}
+
+.restaurant-card:nth-child(3n) .restaurant-cover {
+    background:
+        radial-gradient(circle at 80% 18%, rgb(255 255 255 / 56%) 0 4%, transparent 4.5%),
+        linear-gradient(130deg, #e8d8ef, #c2a8d1);
+}
+
+.cover-orb {
+    position: absolute;
+    top: -50px;
+    right: -25px;
+    width: 215px;
+    height: 215px;
+    border: 1px solid rgb(255 255 255 / 46%);
+    border-radius: 50%;
+}
+
+.cover-emoji {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 110px;
+    height: 110px;
+    place-items: center;
+    border: 6px solid rgb(255 255 255 / 48%);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 58%);
+    box-shadow: 0 10px 30px rgb(41 48 37 / 12%);
+    font-size: 4.5rem;
+    transform: rotate(-7deg);
+}
+
+.cover-tag,
+.distance-pill {
+    position: absolute;
+    z-index: 1;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 86%);
+    color: #39433d;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.cover-tag {
+    bottom: 12px;
+    left: 14px;
+    padding: .38rem .72rem;
+}
+
+.distance-pill {
+    top: 12px;
+    right: 12px;
+    padding: .38rem .65rem;
+}
+
+.restaurant-info {
+    padding: 1.15rem;
+}
+
+.restaurant-name {
+    margin: 0 0 .32rem;
+    font-size: 1.12rem;
+    font-weight: 750;
+    letter-spacing: -.025em;
+}
+
+.restaurant-address {
+    margin: 0;
+    color: var(--muted);
+    font-size: .78rem;
+}
+
+.restaurant-description {
+    min-height: 2.8rem;
+    margin: .85rem 0;
+    color: #65706a;
+    font-size: .87rem;
+    line-height: 1.55;
+}
+
+.menu-count {
+    flex: 0 0 auto;
+    padding: .38rem .55rem;
+    border-radius: .65rem;
+    background: #f3f5f0;
+    color: #526058;
+    font-size: .83rem;
+    font-weight: 750;
+}
+
+.menu-count small {
+    color: var(--muted);
+    font-size: .68rem;
+    font-weight: 500;
+}
+
+.dish-preview {
+    display: grid;
+    gap: .5rem;
+    padding-top: .75rem;
+    border-top: 1px solid #eef0ec;
+}
+
+.dish-preview-item {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    color: #5e6862;
+    font-size: .78rem;
+}
+
+.dish-preview-item strong {
+    margin-left: auto;
+    color: var(--ink);
+    font-size: .78rem;
+}
+
+.food-dot {
+    display: inline-block;
+    width: .68rem;
+    height: .68rem;
+    flex: 0 0 .68rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+}
+
+.veg-dot {
+    color: #25874e;
+}
+
+.veg-dot::after,
+.nonveg-dot::after {
+    display: block;
+    width: .3rem;
+    height: .3rem;
+    margin: .12rem;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.nonveg-dot {
+    color: #bd4038;
+}
+
+.btn-menu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #e8ebe5;
+    border-radius: .7rem;
+    color: #39453e;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.btn-menu:hover {
+    border-color: var(--brand);
+    background: #fff7f2;
+    color: var(--brand-dark);
+}
+
+.dish-tile {
+    border: 1px solid rgb(35 48 41 / 6%);
+    border-radius: 1rem;
+    background: white;
+    box-shadow: 0 7px 22px rgb(34 46 39 / 5%);
+}
+
+.food-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .07em;
+}
+
+.veg-label {
+    color: var(--green);
+}
+
+.nonveg-label {
+    color: #af443d;
+}
+
+.dish-price {
+    color: #263c36;
+    font-size: 1.05rem;
+}
+
+.restaurant-detail-hero {
+    padding: 2rem;
+    border-radius: 1rem;
+    background: linear-gradient(115deg, #fff 25%, #f7eee3);
+}
+
+.app-footer {
+    padding: 1.2rem 0;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+@media (max-width: 767.98px) {
+    .catalog-hero {
+        min-height: 330px;
+        align-items: flex-start;
+        padding: 2rem 1.35rem;
+    }
+
+    .catalog-hero-copy {
+        max-width: 100%;
+        padding-bottom: 5rem;
+    }
+
+    .hero-art {
+        top: auto;
+        right: 0;
+        bottom: -18px;
+        width: 220px;
+        height: 190px;
+        opacity: .8;
+        transform: scale(.62);
+        transform-origin: bottom right;
+    }
+
+    .hero-food {
+        width: 130px;
+        height: 130px;
+    }
+
+    .hero-float-three {
+        bottom: 32%;
+        left: 5%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

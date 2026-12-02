@@ -1,3 +1,4 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,14 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Foodapp{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'css/foodapp.css' %}" rel="stylesheet">
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
         <div class="container">
-            <a class="navbar-brand fw-semibold" href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}">Foodapp</a>
-            <div class="d-flex align-items-center gap-3">
+            <a class="navbar-brand fw-bold" href="{% url 'restaurants:list' %}"><span class="brand-mark">f</span> foodapp</a>
+            <div class="d-flex flex-wrap align-items-center gap-3">
                 <a class="text-white text-decoration-none" href="{% url 'restaurants:list' %}">Restaurants</a>
-                <a class="text-white text-decoration-none" href="{% url 'cart:detail' %}">Cart ({{ cart.item_count }})</a>
+                <a class="text-white text-decoration-none" href="{% url 'cart:detail' %}">Cart <span class="cart-count">{{ cart.item_count }}</span></a>
                 {% if user.is_authenticated %}
                     <a class="text-white text-decoration-none" href="{% url 'accounts:profile' %}">Profile</a>
                     <a class="text-white text-decoration-none" href="{% url 'orders:history' %}">Orders</a>
@@ -25,13 +27,13 @@
                     </form>
                 {% else %}
                     <a class="text-white text-decoration-none" href="{% url 'accounts:login' %}">Log in</a>
-                    <a class="btn btn-warning btn-sm" href="{% url 'accounts:register' %}">Create account</a>
+                    <a class="btn btn-brand btn-sm" href="{% url 'accounts:register' %}">Create account</a>
                 {% endif %}
             </div>
         </div>
     </nav>
 
-    <main class="container py-4">
+    <main class="container app-main py-4 py-lg-5">
         {% if messages %}
             <div class="mb-3" aria-live="polite">
                 {% for message in messages %}
@@ -43,5 +45,12 @@
         {% endif %}
         {% block content %}{% endblock %}
     </main>
+    <footer class="app-footer">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>Good food, made easy.</span>
+            <span>Fresh picks from around Pune</span>
+        </div>
+    </footer>
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>

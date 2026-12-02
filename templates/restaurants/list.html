@@ -1,21 +1,54 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Restaurants | Foodapp{% endblock %}
+{% block title %}Order food nearby | foodapp{% endblock %}
 
 {% block content %}
-<header class="mb-4">
-    <p class="text-uppercase text-primary fw-semibold small mb-1">Good food, nearby</p>
-    <h1 class="display-6 fw-bold">Find your next favorite</h1>
-    <p class="text-body-secondary">Browse restaurants and discover something delicious.</p>
+<header class="catalog-hero mb-4 mb-lg-5">
+    <div class="catalog-hero-copy">
+        <p class="eyebrow mb-2">YOUR NEIGHBOURHOOD, SERVED</p>
+        <h1>Something delicious<br>is just around the corner.</h1>
+        <p class="hero-description mb-0">Find local favourites, explore fresh menus and get your cravings delivered.</p>
+        <div class="hero-actions mt-4">
+            <button class="btn btn-light btn-lg location-button" id="nearby-button" type="button">
+                <span aria-hidden="true">⌖</span> Find food near me
+            </button>
+            <button class="btn btn-outline-light location-reset" id="nearby-reset" type="button" hidden>Show recommended</button>
+        </div>
+        <p class="location-status mb-0 mt-3" id="location-status" aria-live="polite">
+            Location is optional. We only use it in your browser to sort nearby restaurants.
+        </p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <span class="hero-orbit hero-orbit-one"></span>
+        <span class="hero-orbit hero-orbit-two"></span>
+        <span class="hero-food">🥘</span>
+        <span class="hero-float hero-float-one">🍕</span>
+        <span class="hero-float hero-float-two">🥗</span>
+        <span class="hero-float hero-float-three">🍜</span>
+    </div>
 </header>
 
-<form method="get" class="card card-body border-0 shadow-sm mb-4">
+<section class="catalog-tools card border-0 mb-4 mb-lg-5" aria-label="Search and filter restaurants">
+<form method="get" class="card-body p-3 p-lg-4">
     <div class="row g-3 align-items-end">
-        <div class="col-12 col-md-5">
+        <div class="col-12 col-lg-4">
             <label class="form-label" for="search">Search</label>
-            <input id="search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Restaurant or dish">
+            <div class="search-control">
+                <span aria-hidden="true">⌕</span>
+                <input id="search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Try biryani, pizza, dosa...">
+            </div>
         </div>
-        <div class="col-12 col-md-3">
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label class="form-label" for="cuisine">Cuisine</label>
+            <select id="cuisine" class="form-select" name="cuisine">
+                <option value="">All cuisines</option>
+                {% for cuisine in cuisines %}
+                    <option value="{{ cuisine }}" {% if cuisine == selected_cuisine %}selected{% endif %}>{{ cuisine }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
             <label class="form-label" for="category">Category</label>
             <select id="category" class="form-select" name="category">
                 <option value="">All categories</option>
@@ -24,33 +57,77 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-12 col-md-2">
+        <div class="col-12 col-sm-6 col-lg-2">
             <label class="form-label" for="food-type">Food type</label>
             <select id="food-type" class="form-select" name="food_type">
-                <option value="">All</option>
-                <option value="veg" {% if food_type == "veg" %}selected{% endif %}>Vegetarian</option>
+                <option value="">Veg & non-veg</option>
+                <option value="veg" {% if food_type == "veg" %}selected{% endif %}>Vegetarian only</option>
                 <option value="non_veg" {% if food_type == "non_veg" %}selected{% endif %}>Non-vegetarian</option>
             </select>
         </div>
-        <div class="col-12 col-md-2 d-grid">
-            <button class="btn btn-primary" type="submit">Find food</button>
+        <div class="col-12 col-sm-6 col-lg-2 d-grid">
+            <button class="btn btn-brand" type="submit">Explore food</button>
         </div>
     </div>
 </form>
+</section>
 
 {% if restaurants %}
-    <div class="row g-4">
+    <div class="section-heading d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+            <p class="eyebrow mb-1">MADE FOR YOUR CRAVINGS</p>
+            <h2 class="h3 mb-0">Restaurants you'll love</h2>
+        </div>
+        <span class="results-count">{{ page_obj.paginator.count }} spots to explore</span>
+    </div>
+    <div class="row g-4" id="restaurant-grid">
         {% for restaurant in restaurants %}
-            <div class="col-12 col-md-6 col-lg-4">
-                <article class="card h-100 border-0 shadow-sm">
-                    <div class="card-body d-flex flex-column p-4">
-                        <div class="d-flex justify-content-between gap-3">
-                            <h2 class="h5 fw-bold">{{ restaurant.name }}</h2>
-                            <span class="badge text-bg-light align-self-start">{{ restaurant.available_item_count }} items</span>
+            <div class="col-12 col-md-6 col-xl-4 restaurant-card"
+                 data-name="{{ restaurant.name }}"
+                 data-cuisine="{{ restaurant.cuisine }}"
+                 data-lat="{{ restaurant.latitude|default_if_none:'' }}"
+                 data-lon="{{ restaurant.longitude|default_if_none:'' }}">
+                <article class="restaurant-tile h-100">
+                    <div class="restaurant-cover">
+                        <div class="cover-orb"></div>
+                        <span class="cover-emoji" aria-hidden="true">
+                            {% if restaurant.cuisine == "North Indian" %}🍲
+                            {% elif restaurant.cuisine == "Italian" %}🍕
+                            {% elif restaurant.cuisine == "Healthy bowls" %}🥗
+                            {% elif restaurant.cuisine == "South Indian" %}🥞
+                            {% elif restaurant.cuisine == "Tandoori" %}🔥
+                            {% elif restaurant.cuisine == "Maharashtrian" %}🍛
+                            {% elif restaurant.cuisine == "Biryani" %}🍚
+                            {% elif restaurant.cuisine == "Indo-Chinese" %}🍜
+                            {% elif restaurant.cuisine == "Cafe & Bakery" %}🥐
+                            {% else %}🍽️{% endif %}
+                        </span>
+                        <span class="cover-tag">{{ restaurant.cuisine|default:"Local favourite" }}</span>
+                        <span class="distance-pill" hidden></span>
+                    </div>
+                    <div class="restaurant-info">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <h3 class="restaurant-name">{{ restaurant.name }}</h3>
+                                {% if restaurant.address %}<p class="restaurant-address"><span aria-hidden="true">⌖</span> {{ restaurant.address }}</p>{% endif %}
+                            </div>
+                            <span class="menu-count">{{ restaurant.available_item_count }}<small> dishes</small></span>
                         </div>
-                        <p class="text-body-secondary flex-grow-1">{{ restaurant.description|default:"A local favorite. Explore the menu and find something you love."|truncatewords:24 }}</p>
-                        <p class="small text-body-secondary mb-3">{{ restaurant.address|truncatewords:12 }}</p>
-                        <a class="btn btn-outline-primary" href="{% url 'restaurants:detail' restaurant.slug %}">View menu</a>
+                        <p class="restaurant-description">{{ restaurant.description|default:"A local favourite. Explore the menu and find something you love."|truncatewords:24 }}</p>
+                        {% if restaurant.filtered_menu_items %}
+                            <div class="dish-preview" aria-label="Menu highlights">
+                                {% for item in restaurant.filtered_menu_items|slice:":2" %}
+                                    <span class="dish-preview-item">
+                                        <span class="food-dot {% if item.is_vegetarian %}veg-dot{% else %}nonveg-dot{% endif %}" title="{% if item.is_vegetarian %}Vegetarian{% else %}Non-vegetarian{% endif %}"></span>
+                                        <span>{{ item.name }}</span>
+                                        <strong>₹{{ item.price }}</strong>
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <a class="btn btn-menu w-100 mt-3" href="{% url 'restaurants:detail' restaurant.slug %}">
+                            Explore menu <span aria-hidden="true">→</span>
+                        </a>
                     </div>
                 </article>
             </div>
@@ -72,7 +149,12 @@
 {% else %}
     <div class="text-center bg-white rounded-3 shadow-sm p-5">
         <h2 class="h4">No restaurants found</h2>
-        <p class="text-body-secondary mb-0">Try a different search or clear your filters.</p>
+        <p class="text-body-secondary mb-3">Try another dish or clear a filter to see more tasty options.</p>
+        <a class="btn btn-brand" href="{% url 'restaurants:list' %}">See all restaurants</a>
     </div>
 {% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/catalog-location.js' %}" defer></script>
 {% endblock %}

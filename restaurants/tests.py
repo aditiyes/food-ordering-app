@@ -71,6 +71,31 @@ class RestaurantCatalogTests(TestCase):
         self.assertEqual(second_page.status_code, 200)
         self.assertEqual(len(second_page.context["restaurants"]), 1)
 
+    def test_listing_filters_by_cuisine_and_preserves_restaurant_coordinates(self):
+        nearby = Restaurant.objects.create(
+            name="Pune Kitchen",
+            slug="pune-kitchen",
+            cuisine="Maharashtrian",
+            address="Deccan, Pune",
+            latitude="18.520400",
+            longitude="73.856700",
+        )
+        other = self.create_restaurant("Pasta Place", "pasta-place")
+        other.cuisine = "Italian"
+        other.save(update_fields=["cuisine"])
+        self.create_item(nearby, "Misal Pav", "misal-pav", "Street Food")
+        self.create_item(other, "Pasta", "pasta", "Pasta")
+        nearby.refresh_from_db()
+
+        response = self.client.get(
+            reverse("restaurants:list"),
+            {"cuisine": "maharashtrian"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["restaurants"]), [nearby])
+        self.assertEqual(response.context["restaurants"][0].latitude, nearby.latitude)
+
     def test_restaurant_detail_filters_available_menu_items(self):
         restaurant = self.create_restaurant("Details", "details")
         available = self.create_item(
@@ -162,5 +187,20 @@ class RestaurantCatalogTests(TestCase):
         call_command("seed_food_data")
         call_command("seed_food_data")
 
-        self.assertEqual(Restaurant.objects.count(), 3)
-        self.assertEqual(MenuItem.objects.count(), 12)
+        self.assertEqual(Restaurant.objects.count(), 9)
+        self.assertEqual(MenuItem.objects.count(), 45)
+        self.assertTrue(
+            Restaurant.objects.filter(
+                cuisine="Maharashtrian",
+                latitude__isnull=False,
+                longitude__isnull=False,
+            ).exists()
+        )
+
+    def test_seed_command_if_empty_preserves_existing_catalog(self):
+        existing = self.create_restaurant("My Restaurant", "my-restaurant")
+
+        call_command("seed_food_data", if_empty=True)
+
+        self.assertEqual(list(Restaurant.objects.all()), [existing])
+        self.assertEqual(MenuItem.objects.count(), 0)

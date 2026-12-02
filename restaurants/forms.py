@@ -42,8 +42,11 @@ class RestaurantForm(SluggedModelForm):
         fields = (
             "name",
             "slug",
+            "cuisine",
             "description",
             "address",
+            "latitude",
+            "longitude",
             "phone",
             "email",
             "opening_hours",
